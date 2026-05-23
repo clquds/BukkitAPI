@@ -1,18 +1,17 @@
 package com.lunarclient.bukkitapi;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
-import com.lunarclient.bukkitapi.apollo.JsonPacketUtil;
-import com.lunarclient.bukkitapi.apollo.JsonUtil;
-import com.lunarclient.bukkitapi.event.*;
+import com.lunarclient.bukkitapi.translator.PacketTranslator;
+import com.lunarclient.bukkitapi.event.LCPacketReceivedEvent;
+import com.lunarclient.bukkitapi.event.LCPacketSentEvent;
+import com.lunarclient.bukkitapi.event.LCPlayerUnregisterEvent;
 import com.lunarclient.bukkitapi.listener.LunarClientLoginListener;
 import com.lunarclient.bukkitapi.nethandler.LCPacket;
 import com.lunarclient.bukkitapi.nethandler.client.*;
-import com.lunarclient.bukkitapi.nethandler.server.LCNetHandlerServer;;
+import com.lunarclient.bukkitapi.nethandler.server.LCNetHandlerServer;
+import com.lunarclient.bukkitapi.nethandler.shared.LCPacketWaypointAdd;
 import com.lunarclient.bukkitapi.nethandler.shared.LCPacketWaypointRemove;
-import com.lunarclient.bukkitapi.object.*;
 import com.lunarclient.bukkitapi.object.LCWaypoint;
+import com.lunarclient.bukkitapi.object.StaffModule;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -23,13 +22,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.messaging.Messenger;
 import org.bukkit.util.Vector;
 
-import java.awt.*;
 import java.util.*;
-import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public final class LunarClientAPI extends JavaPlugin implements Listener {
 
@@ -167,22 +163,7 @@ public final class LunarClientAPI extends JavaPlugin implements Listener {
      * @param state The new state of the StaffModule.
      */
     public void setStaffModuleState(Player player, StaffModule module, boolean state) {
-        //sendPacket(player, new LCPacketStaffModState(module.name(), state));
-
-        String value = state
-                ? "type.googleapis.com/lunarclient.apollo.staffmod.v1.EnableStaffModsMessage"
-                : "type.googleapis.com/lunarclient.apollo.staffmod.v1.DisableStaffModsMessage";
-
-        // only need to check for xray (1) since it's the only one.
-        JsonArray staffMods = Stream.of(1)
-                .map(JsonPrimitive::new)
-                .collect(JsonArray::new, JsonArray::add, JsonArray::addAll);
-
-        JsonObject message = new JsonObject();
-        message.addProperty("@type", value);
-        message.add("staff_mods", staffMods);
-
-        JsonPacketUtil.sendPacket(player, message);
+        sendPacket(player, new LCPacketStaffModState(module.name(), state));
     }
 
     /**
@@ -339,18 +320,7 @@ public final class LunarClientAPI extends JavaPlugin implements Listener {
      * @param waypoint A new waypoint object to send to the player.
      */
     public void sendWaypoint(Player player, LCWaypoint waypoint) {
-        JsonObject message = new JsonObject();
-        message.addProperty("@type", "type.googleapis.com/lunarclient.apollo.waypoint.v1.DisplayWaypointMessage");
-        message.addProperty("name", waypoint.getName());
-        message.add("location", JsonUtil.createBlockLocationObject(
-                waypoint.getWorld(), waypoint.getX(), waypoint.getY(), waypoint.getZ()
-        ));
-        message.add("color", JsonUtil.createColorObject(new Color(waypoint.getColor())));
-        message.addProperty("prevent_removal", waypoint.isForced());
-        message.addProperty("hidden", !waypoint.isVisible());
-
-        JsonPacketUtil.sendPacket(player, message);
-        //sendPacket(player, new LCPacketWaypointAdd(waypoint.getName(), waypoint.getWorld(), waypoint.getColor(), waypoint.getX(), waypoint.getY(), waypoint.getZ(), waypoint.isForced(), waypoint.isVisible()));
+        sendPacket(player, new LCPacketWaypointAdd(waypoint.getName(), waypoint.getWorld(), waypoint.getColor(), waypoint.getX(), waypoint.getY(), waypoint.getZ(), waypoint.isForced(), waypoint.isVisible()));
     }
 
     /**
@@ -380,8 +350,10 @@ public final class LunarClientAPI extends JavaPlugin implements Listener {
     public boolean sendPacket(Player player, LCPacket packet) {
         UUID playerId = player.getUniqueId();
         if (isRunningLunarClient(playerId)) {
-            String channel = MESSAGE_CHANNEL;
-            player.sendPluginMessage(this, channel, LCPacket.getPacketData(packet));
+//            --- LEGACY PLUGIN MESSAGING ---
+//            String channel = MESSAGE_CHANNEL;
+//            player.sendPluginMessage(this, channel, LCPacket.getPacketData(packet));
+            PacketTranslator.translate(player, packet); // use our translator!
             Bukkit.getPluginManager().callEvent(new LCPacketSentEvent(player, packet));
             return true;
         }
