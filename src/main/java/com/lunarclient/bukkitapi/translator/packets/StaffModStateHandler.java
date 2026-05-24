@@ -1,35 +1,41 @@
 package com.lunarclient.bukkitapi.translator.packets;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
-import com.lunarclient.bukkitapi.apollo.JsonPacketUtil;
-import com.lunarclient.bukkitapi.translator.PacketHandler;
+import com.google.protobuf.GeneratedMessageV3;
+import com.lunarclient.apollo.staffmod.v1.DisableStaffModsMessage;
+import com.lunarclient.apollo.staffmod.v1.EnableStaffModsMessage;
+import com.lunarclient.apollo.staffmod.v1.StaffMod;
+import com.lunarclient.bukkitapi.apollo.ProtobufPacketUtil;
 import com.lunarclient.bukkitapi.nethandler.client.LCPacketStaffModState;
+import com.lunarclient.bukkitapi.object.StaffModule;
+import com.lunarclient.bukkitapi.translator.PacketHandler;
 import org.bukkit.entity.Player;
-
-import java.util.stream.Stream;
 
 public class StaffModStateHandler implements PacketHandler<LCPacketStaffModState> {
 
     @Override
-    public void handle(Player player, LCPacketStaffModState packet) {
-        String value = packet.isState()
-                ? "type.googleapis.com/lunarclient.apollo.staffmod.v1.EnableStaffModsMessage"
-                : "type.googleapis.com/lunarclient.apollo.staffmod.v1.DisableStaffModsMessage";
+    public void handle(Player viewer, LCPacketStaffModState packet) {
+        StaffMod mod = toApolloMod(packet.getMod());
 
-        // we do 1 (which is x-ray) because that's the only one that works.
-        // we don't need to check the module that was enabled for now.
-        JsonArray staffMods = Stream.of(1)
-                .map(JsonPrimitive::new)
-                .collect(JsonArray::new, JsonArray::add, JsonArray::addAll);
+        if (mod == StaffMod.STAFF_MOD_UNSPECIFIED || mod == StaffMod.UNRECOGNIZED) {
+            return;
+        }
 
-        JsonObject message = new JsonObject();
+        GeneratedMessageV3 message = packet.isState()
+                ? EnableStaffModsMessage.newBuilder().addStaffMods(mod).build()
+                : DisableStaffModsMessage.newBuilder().addStaffMods(mod).build();
 
-        message.addProperty("@type", value);
-        message.add("staff_mods", staffMods);
+        ProtobufPacketUtil.sendPacket(viewer, message);
+    }
 
-        JsonPacketUtil.sendPacket(player, message);
+    // currently ONLY x-ray works in legacy AND apollo. we can adjust this later if needed
+    private StaffMod toApolloMod(String mod) {
+        StaffModule legacy = StaffModule.valueOf(mod);
+
+        if (legacy == StaffModule.XRAY) {
+            return StaffMod.STAFF_MOD_XRAY;
+        }
+
+        return StaffMod.STAFF_MOD_UNSPECIFIED;
     }
 
 }

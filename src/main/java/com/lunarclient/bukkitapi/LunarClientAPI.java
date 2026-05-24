@@ -45,8 +45,8 @@ public final class LunarClientAPI extends JavaPlugin implements Listener {
 
         registerPluginChannel(MESSAGE_CHANNEL);
 
-        getServer().getMessenger().registerOutgoingPluginChannel(this, "apollo:json");
-        getServer().getMessenger().registerIncomingPluginChannel(this, "apollo:json", (channel, player, bytes) -> {});
+        getServer().getMessenger().registerOutgoingPluginChannel(this, "lunar:apollo");
+        getServer().getMessenger().registerIncomingPluginChannel(this, "lunar:apollo", (channel, player, bytes) -> {});
 
         getServer().getPluginManager().registerEvents(new LunarClientLoginListener(this), this);
     }

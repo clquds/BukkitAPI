@@ -1,7 +1,9 @@
 package com.lunarclient.bukkitapi.translator;
 
+import com.lunarclient.bukkitapi.nethandler.client.LCPacketNametagsOverride;
 import com.lunarclient.bukkitapi.nethandler.shared.LCPacketWaypointAdd;
 import com.lunarclient.bukkitapi.nethandler.shared.LCPacketWaypointRemove;
+import com.lunarclient.bukkitapi.translator.packets.NametagsOverrideHandler;
 import com.lunarclient.bukkitapi.translator.packets.StaffModStateHandler;
 import com.lunarclient.bukkitapi.nethandler.LCPacket;
 import com.lunarclient.bukkitapi.nethandler.client.LCPacketStaffModState;
@@ -22,6 +24,7 @@ public final class PacketTranslator {
         register(LCPacketStaffModState.class, new StaffModStateHandler());
         register(LCPacketWaypointAdd.class, new WaypointAddHandler());
         register(LCPacketWaypointRemove.class, new WaypointRemoveHandler());
+        register(LCPacketNametagsOverride.class, new NametagsOverrideHandler());
     }
 
     public static <T extends LCPacket> void register(Class<T> clazz, PacketHandler<T> handler) {

@@ -1,7 +1,7 @@
 package com.lunarclient.bukkitapi.translator.packets;
 
-import com.google.gson.JsonObject;
-import com.lunarclient.bukkitapi.apollo.JsonPacketUtil;
+import com.lunarclient.apollo.waypoint.v1.RemoveWaypointMessage;
+import com.lunarclient.bukkitapi.apollo.ProtobufPacketUtil;
 import com.lunarclient.bukkitapi.nethandler.shared.LCPacketWaypointRemove;
 import com.lunarclient.bukkitapi.translator.PacketHandler;
 import org.bukkit.entity.Player;
@@ -9,13 +9,12 @@ import org.bukkit.entity.Player;
 public class WaypointRemoveHandler implements PacketHandler<LCPacketWaypointRemove> {
 
     @Override
-    public void handle(Player player, LCPacketWaypointRemove packet) {
-        JsonObject message = new JsonObject();
+    public void handle(Player viewer, LCPacketWaypointRemove packet) {
+        RemoveWaypointMessage message = RemoveWaypointMessage.newBuilder()
+                .setName(packet.getName())
+                .build();
 
-        message.addProperty("@type", "type.googleapis.com/lunarclient.apollo.waypoint.v1.RemoveWaypointMessage");
-        message.addProperty("name", packet.getName());
-
-        JsonPacketUtil.sendPacket(player, message);
+        ProtobufPacketUtil.sendPacket(viewer, message);
     }
 
 }
