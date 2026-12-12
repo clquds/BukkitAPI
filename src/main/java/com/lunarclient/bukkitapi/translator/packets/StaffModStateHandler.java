@@ -21,7 +21,7 @@ public class StaffModStateHandler implements PacketHandler<LCPacketStaffModState
         }
 
         GeneratedMessageV3 message = packet.isState()
-                ? EnableStaffModsMessage.newBuilder().addStaffMods(mod).build()
+                ? EnableStaffModsMessage.newBuilder().addStaffMods(mod).setEnabledByDefault(true).build() // legacy api had it enabled by default
                 : DisableStaffModsMessage.newBuilder().addStaffMods(mod).build();
 
         ProtobufPacketUtil.sendPacket(viewer, message);
