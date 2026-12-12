@@ -41,4 +41,13 @@ public class ProtobufUtil {
                 .build();
     }
 
+    public static com.lunarclient.apollo.common.v1.Location createLocationProto(Location location) {
+        return com.lunarclient.apollo.common.v1.Location.newBuilder()
+                .setWorld(location.getWorld().getName())
+                .setX(location.getX())
+                .setY(location.getY())
+                .setZ(location.getZ())
+                .build();
+    }
+
 }
