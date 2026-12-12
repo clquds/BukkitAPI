@@ -1,14 +1,13 @@
 package com.lunarclient.bukkitapi.translator;
 
+import com.lunarclient.bukkitapi.nethandler.LCPacket;
 import com.lunarclient.bukkitapi.nethandler.client.LCPacketNametagsOverride;
+import com.lunarclient.bukkitapi.nethandler.client.LCPacketStaffModState;
+import com.lunarclient.bukkitapi.nethandler.client.LCPacketWorldBorderCreateNew;
+import com.lunarclient.bukkitapi.nethandler.client.LCPacketWorldBorderRemove;
 import com.lunarclient.bukkitapi.nethandler.shared.LCPacketWaypointAdd;
 import com.lunarclient.bukkitapi.nethandler.shared.LCPacketWaypointRemove;
-import com.lunarclient.bukkitapi.translator.packets.NametagsOverrideHandler;
-import com.lunarclient.bukkitapi.translator.packets.StaffModStateHandler;
-import com.lunarclient.bukkitapi.nethandler.LCPacket;
-import com.lunarclient.bukkitapi.nethandler.client.LCPacketStaffModState;
-import com.lunarclient.bukkitapi.translator.packets.WaypointAddHandler;
-import com.lunarclient.bukkitapi.translator.packets.WaypointRemoveHandler;
+import com.lunarclient.bukkitapi.translator.packets.*;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -25,6 +24,8 @@ public final class PacketTranslator {
         register(LCPacketWaypointAdd.class, new WaypointAddHandler());
         register(LCPacketWaypointRemove.class, new WaypointRemoveHandler());
         register(LCPacketNametagsOverride.class, new NametagsOverrideHandler());
+        register(LCPacketWorldBorderCreateNew.class, new WorldBorderCreateNewHandler());
+        register(LCPacketWorldBorderRemove.class, new WorldBorderRemoveHandler());
     }
 
     public static <T extends LCPacket> void register(Class<T> clazz, PacketHandler<T> handler) {

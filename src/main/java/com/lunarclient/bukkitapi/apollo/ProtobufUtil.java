@@ -1,6 +1,7 @@
 package com.lunarclient.bukkitapi.apollo;
 
 import com.lunarclient.apollo.common.v1.BlockLocation;
+import com.lunarclient.apollo.common.v1.Cuboid2D;
 import com.lunarclient.apollo.common.v1.Uuid;
 import org.bukkit.Location;
 
@@ -28,6 +29,15 @@ public class ProtobufUtil {
                 .setX(location.getBlockX())
                 .setY(location.getBlockY())
                 .setZ(location.getBlockZ())
+                .build();
+    }
+
+    public static Cuboid2D createCuboid2DProto(double minX, double minZ, double maxX, double maxZ) {
+        return Cuboid2D.newBuilder()
+                .setMinX(minX)
+                .setMinZ(minZ)
+                .setMaxX(maxX)
+                .setMaxZ(maxZ)
                 .build();
     }
 
