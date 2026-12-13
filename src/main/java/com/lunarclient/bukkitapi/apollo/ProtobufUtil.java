@@ -24,11 +24,15 @@ public class ProtobufUtil {
     }
 
     public static BlockLocation createBlockLocationProto(Location location) {
+        return createBlockLocationProto(location.getWorld().getName(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
+    }
+
+    public static BlockLocation createBlockLocationProto(String world, int x, int y, int z) {
         return BlockLocation.newBuilder()
-                .setWorld(location.getWorld().getName())
-                .setX(location.getBlockX())
-                .setY(location.getBlockY())
-                .setZ(location.getBlockZ())
+                .setWorld(world)
+                .setX(x)
+                .setY(y)
+                .setZ(z)
                 .build();
     }
 

@@ -24,6 +24,7 @@ public final class PacketTranslator {
         register(LCPacketWorldBorderCreateNew.class, new WorldBorderCreateNewHandler());
         register(LCPacketWorldBorderRemove.class, new WorldBorderRemoveHandler());
         register(LCPacketTeammates.class, new TeammatesHandler());
+        register(LCPacketUpdateWorld.class, new UpdateWorldHandler());
     }
 
     public static <T extends LCPacket> void register(Class<T> clazz, PacketHandler<T> handler) {
